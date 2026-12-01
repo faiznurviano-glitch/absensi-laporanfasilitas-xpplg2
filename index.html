@@ -474,7 +474,8 @@ footer{
         untuk kelas <strong>X PPLG 2 KEL 6</strong>. Terhubung langsung ke Cloudflare Worker &amp; D1.
       </p>
       <div class="hero-cta">
-        <a href="#masuk" class="btn btn-primary">Mulai Sekarang</a>
+        <a href="#masuk" class="btn btn-primary" id="heroMulai">Mulai Sekarang</a>
+        <button class="btn btn-primary" id="heroBack" hidden>📊 Kembali ke Dashboard</button>
         <a href="#fitur" class="btn btn-ghost">Lihat Fitur</a>
       </div>
       <div class="hero-stats">
@@ -814,6 +815,7 @@ const STUDENTS = [
    ============================================================ */
 const state = {
   user: null,              // { role, nama, nisn?, remember? }
+  view: "dashboard",   // ← TAMBAHAN: "landing" | "dashboard"
   attendance: [],          // cache data absensi
   reports: [],             // cache data laporan
   notifications: [],
@@ -1013,6 +1015,12 @@ const API = {
    ============================================================ */
 function startSession(user, remember) {
   state.user = { ...user, remember: !!remember };
+  state.view = "dashboard";          // ← TAMBAHAN: selalu mulai di dashboard
+  if (remember) {
+    localStorage.setItem(SESSION_KEY, JSON.stringify(state.user));
+  } else {
+    localStorage.removeItem(SESSION_KEY);
+  }
 
   requestNotificationPermission();
 
@@ -1059,31 +1067,59 @@ function restoreSession() {
 }
 
 function renderAuthState() {
-  const loggedIn = !!state.user;
+  const loggedIn  = !!state.user;
   const isStudent = loggedIn && state.user.role === "siswa";
-  const isAdmin = loggedIn && state.user.role === "admin";
+  const isAdmin   = loggedIn && state.user.role === "admin";
 
-  $("#landing").hidden = loggedIn;
-  $("#masuk").hidden = loggedIn;
-  $("#studentDash").hidden = !isStudent;
-  $("#adminDash").hidden = !isAdmin;
-  $("#userChip").hidden = !loggedIn;
-  $("#logoutBtn").hidden = !loggedIn;
-  $("#notifBtn").hidden = !loggedIn;
-  $("#navLinks").hidden = loggedIn;
-  $("#hamburger").hidden = loggedIn;
+  const showLanding = !loggedIn || state.view === "landing";
+  const showDash    = loggedIn && state.view === "dashboard";
+
+  // Section utama
+  $("#landing").hidden      = !showLanding;
+  $("#masuk").hidden        = loggedIn;                        // form login selalu tersembunyi saat login
+  $("#studentDash").hidden  = !(isStudent && showDash);
+  $("#adminDash").hidden    = !(isAdmin   && showDash);
+
+  // Navbar kanan
+  $("#userChip").hidden       = !loggedIn;
+  $("#logoutBtn").hidden      = !loggedIn;
+  $("#notifBtn").hidden       = !loggedIn;
+  $("#homeToggleBtn").hidden  = !loggedIn;
+  $("#navLogin").hidden       = loggedIn;                      // sembunyikan link "Masuk"
+
+  // Nav-links + hamburger hanya tampil di landing (atau belum login)
+  const showNavLinks = !loggedIn || state.view === "landing";
+  $("#navLinks").hidden  = !showNavLinks;
+  $("#hamburger").hidden = !showNavLinks;
+
+  // Label tombol toggle
+  if (loggedIn) {
+    $("#homeToggleBtn").textContent =
+      state.view === "landing" ? "📊 Dashboard" : "🏠 Beranda";
+  }
+
+  // Hero CTA
+  const heroMulai = $("#heroMulai");
+  const heroBack  = $("#heroBack");
+  if (heroMulai && heroBack) {
+    heroMulai.hidden = loggedIn && state.view === "landing";
+    heroBack.hidden  = !(loggedIn && state.view === "landing");
+  }
 
   if (!loggedIn) return;
 
-  // Identitas di navbar
+  // Identitas
   $("#userName").textContent = state.user.nama;
-  $("#userRole").textContent = isAdmin ? "Guru / Admin" : "Siswa · " + (state.user.nisn || "-");
+  $("#userRole").textContent = isAdmin
+    ? "Guru / Admin"
+    : "Siswa · " + (state.user.nisn || "-");
 
-  if (isStudent) {
+  // Load data dashboard
+  if (isStudent && showDash) {
     $("#studentWelcome").textContent = state.user.nama;
     loadStudentData();
   }
-  if (isAdmin) {
+  if (isAdmin && showDash) {
     loadAdminData();
   }
 }
@@ -1719,6 +1755,21 @@ function bindEvents() {
 
   /* --- Logout --- */
   $("#logoutBtn").addEventListener("click", endSession);
+
+   /* --- Toggle Beranda / Dashboard --- */
+  $("#homeToggleBtn").addEventListener("click", () => {
+     state.view = state.view === "landing" ? "dashboard" : "landing";
+     renderAuthState();
+     window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+   
+   /* --- Tombol "Kembali ke Dashboard" di hero --- */
+  document.addEventListener("click", (e) => {
+     if (e.target.id === "heroBack" || e.target.closest("#heroBack")) {
+       state.view = "dashboard";
+       renderAuthState();
+       window.scrollTo({ top: 0, behavior: "smooth" });
+     }
 
   /* --- Notifikasi --- */
   $("#notifBtn").addEventListener("click", (e) => {
