@@ -425,8 +425,6 @@ footer{
     </nav>
 
     <div class="nav-actions">
-      <!-- HOME -->
-      <button class="btn btn-ghost btn-sm" id="homeToggleBtn" hidden>🏠 Beranda</button>
       <!-- NOTIFIKASI -->
       <button class="icon-btn" id="notifBtn" aria-label="Notifikasi" hidden>
         <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
@@ -474,8 +472,7 @@ footer{
         untuk kelas <strong>X PPLG 2 KEL 6</strong>. Terhubung langsung ke Cloudflare Worker &amp; D1.
       </p>
       <div class="hero-cta">
-        <a href="#masuk" class="btn btn-primary" id="heroMulai">Mulai Sekarang</a>
-        <button class="btn btn-primary" id="heroBack" hidden>📊 Kembali ke Dashboard</button>
+        <a href="#masuk" class="btn btn-primary">Mulai Sekarang</a>
         <a href="#fitur" class="btn btn-ghost">Lihat Fitur</a>
       </div>
       <div class="hero-stats">
@@ -815,7 +812,6 @@ const STUDENTS = [
    ============================================================ */
 const state = {
   user: null,              // { role, nama, nisn?, remember? }
-  view: "dashboard",   // ← TAMBAHAN: "landing" | "dashboard"
   attendance: [],          // cache data absensi
   reports: [],             // cache data laporan
   notifications: [],
