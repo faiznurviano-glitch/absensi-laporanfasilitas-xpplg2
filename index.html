@@ -1355,7 +1355,7 @@ function getSchoolLocation() {
 /* ---------------------- 12. DASHBOARD SISWA ---------------------- */
 async function initStudentDashboard() {
   $("#studentGreeting").textContent = "Selamat Datang, " + state.user.nama;
-  $("#studentMeta").textContent = "NISN " + state.user.nisn + " · X PPLG 2 KEL 6";
+  $("#studentMeta").textContent = "NISN " + state.user.nisn + " · X PPLG 2";
 
   await refreshStudentAttendance();
   await loadStudentHistory();
